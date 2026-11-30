@@ -8,6 +8,7 @@ mark = '/* ================= 2026-11-30'
 if mark in s:
     s = s[:s.index(mark)].rstrip() + '\n'
 s += open(os.path.join(R, 'tools', 'src', 'extra.css'), encoding='utf-8').read()
+s += open(os.path.join(R, 'tools', 'src', 'ref.css'), encoding='utf-8').read()
 open(css, 'w', encoding='utf-8', newline='\n').write(s)
 
 p = os.path.join(R, 'b', 'js', 'main.js')

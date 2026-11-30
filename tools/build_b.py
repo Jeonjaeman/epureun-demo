@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'b')
 SRC = os.path.join(ROOT, 'tools', 'src')
 MAN = json.load(open(os.path.join(ROOT, 'assets', 'photos', 'manifest.json'), encoding='utf-8'))
-V_CSS, V_JS, V_IMG = 4, 5, 3
+V_CSS, V_JS, V_IMG = 6, 6, 3
 
 TEL = '1522-8657'
 HOURS = '평일 08:00~20:00, 주말 08:00~18:00'
@@ -323,6 +323,9 @@ def doc(slug, title, desc, cur, main):
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Asta+Sans:wght@300..800&family=Poppins:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="css/style.css?v={V_CSS}">
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -338,6 +341,9 @@ def doc(slug, title, desc, cur, main):
     return s
 
 
+EN = {'회사소개': 'About Us', '사업장클리닝/정기청소': 'Regular Cleaning', '학교, 관공서 청소 및 일반청소': 'General Cleaning', '에어컨클리닝': 'Air Conditioner', '건물관리/배수로관리': 'Building Care', '방역소독/외부환경관리': 'Sanitation', '물품납품': 'Supplies'}
+
+
 def subvis(title, lead, photos, crumbs=()):
     ph = ''.join('<div>%s</div>' % img(p, '', lazy=False) for p in photos)
     cr = ''.join('%s<a href="%s">%s</a>' % (CHEV, h, e(t)) for t, h in crumbs)
@@ -345,7 +351,7 @@ def subvis(title, lead, photos, crumbs=()):
   <div class="subvis-photos" aria-hidden="true">{ph}</div>
   <div class="wrap">
     <nav class="crumb" aria-label="현재 위치"><a href="index.html">홈</a>{cr}{CHEV}<span aria-current="page">{e(title)}</span></nav>
-    <h1 id="pg-h">{e(title)}</h1>
+    <h1 id="pg-h"><span class="pg-en">{EN.get(title, 'Community').upper()}</span>{e(title)}</h1>
     <p>{lead}</p>
   </div>
 </section>'''
@@ -484,6 +490,7 @@ def fill(s):
     for k, f in rep.items():
         if k in s:
             s = s.replace(k, f())
+    s = re.sub(r'<h1 id="pg-h">([^<]+)</h1>', lambda m: '<h1 id="pg-h"><span class="pg-en">%s</span>%s</h1>' % (EN.get(m.group(1), '').upper(), m.group(1)), s)
     s = re.sub(r'(assets/photos/[\w-]+\.webp)\?v=\d+', r'\1?v=%d' % V_IMG, s)
     return s
 

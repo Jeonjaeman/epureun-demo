@@ -308,7 +308,7 @@
         if (on) {
           a.setAttribute('aria-current', 'true');
           var ul = a.closest('ul');
-          if (ul && ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: a.offsetLeft - 16, behavior: 'smooth' });
+          if (ul && ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: Math.max(0, a.getBoundingClientRect().left - ul.getBoundingClientRect().left + ul.scrollLeft - 16), behavior: 'smooth' });
         } else a.removeAttribute('aria-current');
       });
     };
