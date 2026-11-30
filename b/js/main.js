@@ -52,7 +52,7 @@
     };
     burger.addEventListener('click', function () { setNav(true); });
     mclose.addEventListener('click', function () { setNav(false); });
-    $$('a[href^="#"], a[href$=".html"]', mnav).forEach(function (a) { a.addEventListener('click', function () { if (mnav.classList.contains('is-open')) { mnav.classList.remove('is-open'); doc.body.style.overflow = ''; burger.setAttribute('aria-expanded', 'false'); } }); });
+    $$('a[href]', mnav).forEach(function (a) { a.addEventListener('click', function () { if (mnav.classList.contains('is-open')) { mnav.classList.remove('is-open'); doc.body.style.overflow = ''; burger.setAttribute('aria-expanded', 'false'); } }); });
     doc.addEventListener('keydown', function (e) { if (e.key === 'Escape' && mnav.classList.contains('is-open')) setNav(false); });
   }
 
@@ -128,7 +128,7 @@
           nx.classList.remove('next', 'in');
         }, 1800);
       };
-      nx.src = base + name + '.webp?v=2';
+      nx.src = base + name + '.webp?v=3';
     };
     var timer = setInterval(swap, 2600);
 
@@ -323,6 +323,37 @@
     window.addEventListener('scroll', queue, { passive: true });
     window.addEventListener('resize', queue);
     spy();
+  }
+
+  /* ---------- 견적문의 폼 (시안: 실제 전송 없음) ---------- */
+  var qf = $('.qf');
+  if (qf) {
+    var msg = $('.qf-msg', qf);
+    qf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var bad = null;
+      $$('[required]', qf).forEach(function (el) {
+        var ok = el.type === 'checkbox' ? el.checked : !!el.value.trim();
+        el.classList.toggle('is-err', !ok);
+        if (!ok && !bad) bad = el;
+      });
+      if (bad) {
+        msg.textContent = '표시(*)가 있는 항목을 확인해 주세요.';
+        msg.classList.add('is-err');
+        bad.focus();
+        return;
+      }
+      msg.classList.remove('is-err');
+      msg.textContent = '시안 단계라 실제 접수는 되지 않습니다. 오픈 때 접수 기능이 연결됩니다.';
+    });
+  }
+
+  /* ---------- 주소의 #항목으로 들어왔을 때 위치 보정 ---------- */
+  if (location.hash.length > 1 && doc.getElementById(location.hash.slice(1))) {
+    window.addEventListener('load', function () {
+      var t = doc.getElementById(location.hash.slice(1));
+      if (t) t.scrollIntoView();
+    });
   }
 
   /* ---------- video: keep poster if file missing ---------- */

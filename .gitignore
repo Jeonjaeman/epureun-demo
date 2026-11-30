@@ -4,3 +4,4 @@ _raw/
 node_modules/
 *.log
 BRIEF.md
+.claude/
