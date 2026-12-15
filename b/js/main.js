@@ -274,7 +274,7 @@
         idx = (i + l.length) % l.length;
         var it = l[idx], im = $('img', it);
         lbImg.classList.remove('swap'); void lbImg.offsetWidth; lbImg.classList.add('swap');
-        lbImg.src = im.getAttribute('src');
+        lbImg.src = im.getAttribute('data-full') || im.getAttribute('src');
         lbImg.alt = im.alt;
         lbCap.textContent = it.getAttribute('data-caption') + '  (' + (idx + 1) + ' / ' + l.length + ')';
       };
@@ -344,7 +344,20 @@
         return;
       }
       msg.classList.remove('is-err');
-      msg.textContent = '시안 단계라 실제 접수는 되지 않습니다. 오픈 때 접수 기능이 연결됩니다.';
+      var url = qf.getAttribute('action');
+      if (!url) { msg.textContent = '시안 단계라 실제 접수는 되지 않습니다. 오픈 때 접수 기능이 연결됩니다.'; return; }
+      var btn = $('button[type="submit"]', qf);
+      btn.disabled = true;
+      msg.textContent = '보내는 중입니다.';
+      fetch(url, { method: 'POST', body: new FormData(qf) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j.ok) qf.reset();
+          msg.classList.toggle('is-err', !j.ok);
+          msg.textContent = j.message;
+        })
+        .catch(function () { msg.classList.add('is-err'); msg.textContent = '접수하지 못했습니다. 1522-8657로 전화해 주세요.'; })
+        .then(function () { btn.disabled = false; });
     });
   }
 

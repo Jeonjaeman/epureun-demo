@@ -10,16 +10,17 @@ b/*.html 은 결과물이므로 직접 고치지 않는다.
 import json, os, re, html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, 'b')
+PROD = os.environ.get('EP_PROD') == '1'   # 카페24 운영본(../build_site.py)이 부를 때
+OUT = os.environ.get('EP_OUT') or os.path.join(ROOT, 'b')
 SRC = os.path.join(ROOT, 'tools', 'src')
 MAN = json.load(open(os.path.join(ROOT, 'assets', 'photos', 'manifest.json'), encoding='utf-8'))
-V_CSS, V_JS, V_IMG = 7, 7, 3
+V_CSS, V_JS, V_IMG = 8, 8, 3
 
 TEL = '1522-8657'
 HOURS = '평일 08:00~20:00, 주말 08:00~18:00'
 INSTA = 'https://www.instagram.com/igyeongmi441/'
 BLOG = 'https://blog.naver.com/jkloveok'
-KAKAO = 'http://qr.kakao.com/talk/cnPtIiSP0mDSqBSz9BQc8KJGFng-'
+KAKAO = 'https://pf.kakao.com/_YxlfxmX'
 
 PHONE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>'
 CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
@@ -29,6 +30,15 @@ IC_INSTA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 IC_FORM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V6a2 2 0 0 1 2-2z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>'
 
 e = html.escape
+
+
+def dyn(name, sample):
+    """운영본에서는 page.php 가 채울 자리, 시안에서는 예시"""
+    return '<!--DYN:%s--><!--/DYN-->' % name if PROD else sample
+
+
+def demo(s):
+    return '' if PROD else s
 
 # ------------------------------------------------------------------ 메뉴
 NAV = [
@@ -293,7 +303,7 @@ def footer():
       </div>
       <div class="ft-tel"><small>상담 전화</small><a href="tel:15228657">{TEL}</a><p class="ft-hours">평일 08:00~20:00<br>주말 08:00~18:00</p></div>
     </div>
-    <div class="ft-bottom"><span>© 이푸른티에스. All rights reserved.</span><span>일부 이미지와 영상은 분위기 연출을 위해 제작되었습니다.</span></div>
+    <div class="ft-bottom"><span>© 이푸른티에스. All rights reserved.</span><a class="ft-pv" href="privacy.html">개인정보처리방침</a><span>일부 이미지와 영상은 분위기 연출을 위해 제작되었습니다.</span></div>
   </div>
 </footer>
 <div class="fab">
@@ -337,6 +347,7 @@ def doc(slug, title, desc, cur, main):
 {footer()}'''
     assert '—' not in s and '–' not in s, slug
     assert '{{' not in s, (slug, re.findall(r'\{\{\w+\}\}', s))
+    s = re.sub(r'<!--DEMO-->.*?<!--/DEMO-->', '', s, flags=re.S) if PROD else re.sub(r'<!--/?DEMO-->', '', s)
     open(os.path.join(OUT, slug + '.html'), 'w', encoding='utf-8', newline='\n').write(s)
     return s
 
@@ -448,7 +459,7 @@ def quote_board(heading_tag='h2', with_head=True):
       <div class="qt-side">
         <div class="qt-panel">
           <p class="qt-k">실시간 견적 현황</p>
-          <p class="qt-n"><b>{len(QUOTE_ROWS)}</b>건</p>
+          <p class="qt-n">{dyn('quote-count', '<b>%d</b>건' % len(QUOTE_ROWS))}</p>
           <dl>
             <div><dt>상담전화</dt><dd><a href="tel:15228657">{TEL}</a></dd></div>
             <div><dt>상담 시간</dt><dd>평일 08:00~20:00<br>주말 08:00~18:00</dd></div>
@@ -462,9 +473,9 @@ def quote_board(heading_tag='h2', with_head=True):
       <div class="qt-list">
         <div class="qt-scroll"><table>
           <thead><tr><th scope="col">작성일자</th><th scope="col">고객명</th><th scope="col">서비스 종류</th><th scope="col">희망 서비스일자</th><th scope="col">상태</th></tr></thead>
-          <tbody>{rows}</tbody>
+          <tbody>{dyn('quote-rows', rows)}</tbody>
         </table></div>
-        <p class="qt-note">시안용 예시 목록입니다. 오픈 후에는 실제 접수 내역이 표시되며, 고객명은 일부만 보입니다.</p>
+        <p class="qt-note">{'고객명은 첫 글자만 표시됩니다.' if PROD else '시안용 예시 목록입니다. 오픈 후에는 실제 접수 내역이 표시되며, 고객명은 일부만 보입니다.'}</p>
       </div>
     </div>'''
 
@@ -613,7 +624,7 @@ CATN = {'glass': '유리·외벽', 'special': '일반·특수청소', 'regular':
 def build_community():
     # 공지사항
     comm_page('notice', '공지사항', '이푸른티에스의 소식과 안내를 올립니다.', '이푸른티에스 공지사항.', f'''<section class="sub-sec"><div class="wrap">
-  <div class="bd-head" data-reveal><p class="bd-count">전체 <b>1</b>건</p><div class="bd-search" role="search"><input type="search" placeholder="검색어를 입력하세요" aria-label="공지사항 검색"><button type="button">검색</button></div></div>
+  {dyn('notice', '')}<!--DEMO--><div class="bd-head" data-reveal><p class="bd-count">전체 <b>1</b>건</p><div class="bd-search" role="search"><input type="search" placeholder="검색어를 입력하세요" aria-label="공지사항 검색"><button type="button">검색</button></div></div>
   <div class="bd-scroll" data-reveal><table class="bd-table">
     <thead><tr><th scope="col" class="c-no">번호</th><th scope="col">제목</th><th scope="col" class="c-wr">작성자</th><th scope="col" class="c-dt">작성일</th></tr></thead>
     <tbody><tr><td class="c-no"><span class="bd-pin">공지</span></td><td class="c-tt"><a href="#post">홈페이지를 새로 단장했습니다</a></td><td class="c-wr">이푸른티에스</td><td class="c-dt">오픈일</td></tr></tbody>
@@ -623,7 +634,7 @@ def build_community():
     <p>이푸른티에스 홈페이지를 새로 단장했습니다. 하는 일과 실제 작업 사진을 한곳에서 보실 수 있도록 정리했습니다.</p>
     <p>견적은 실시간 견적문의나 상담전화 {TEL}로 문의해 주세요. 상담 시간은 {HOURS}입니다.</p>
   </article>
-  <p class="bd-note" data-reveal>공지사항은 오픈 후 관리자 화면에서 직접 등록하고 고칠 수 있습니다.</p>
+  <p class="bd-note" data-reveal>공지사항은 오픈 후 관리자 화면에서 직접 등록하고 고칠 수 있습니다.</p><!--/DEMO-->
 </div></section>''')
 
     # 갤러리
@@ -640,16 +651,16 @@ def build_community():
     comm_page('gallery', '갤러리', '꾸미지 않은 실제 작업 사진입니다. 분야를 고르면 해당 현장만 모아 볼 수 있고, 사진을 누르면 크게 보입니다.',
               '이푸른티에스 갤러리. 실제 작업 현장 사진.', fill(f'''<section class="sub-sec"><div class="wrap">
   {grid}
-  <p class="bd-note" data-reveal>갤러리는 게시판으로 만들어, 오픈 후에도 관리자 화면에서 사진을 직접 올리고 분야를 지정할 수 있습니다.</p>
+  <!--DEMO--><p class="bd-note" data-reveal>갤러리는 게시판으로 만들어, 오픈 후에도 관리자 화면에서 사진을 직접 올리고 분야를 지정할 수 있습니다.</p><!--/DEMO-->
 </div></section>
 {src[a:b]}'''))
 
     # 협력업체
     cards = ''.join('<li data-reveal><span class="pt-logo">로고</span><b>협력업체명</b><small>분야</small></li>' for _ in range(8))
     comm_page('partners', '협력업체', '이푸른티에스와 함께 일하는 협력업체를 소개합니다.', '이푸른티에스 협력업체.', f'''<section class="sub-sec"><div class="wrap">
-  <div class="bd-head" data-reveal><p class="bd-count">협력업체 목록</p></div>
+  {dyn('partners', '')}<!--DEMO--><div class="bd-head" data-reveal><p class="bd-count">협력업체 목록</p></div>
   <ul class="pt-grid" data-stagger=".05">{cards}</ul>
-  <p class="bd-note" data-reveal>협력업체 게시판 자리입니다. 업체명과 로고, 분야, 소개 글을 관리자 화면에서 등록하면 이 목록에 표시됩니다.</p>
+  <p class="bd-note" data-reveal>협력업체 게시판 자리입니다. 업체명과 로고, 분야, 소개 글을 관리자 화면에서 등록하면 이 목록에 표시됩니다.</p><!--/DEMO-->
 </div></section>''', vis=['exwall-5', 'factory-5', 'glass-5', 'warehouse-1', 'exwall-4', 'interior-1'])
 
     # 실시간 견적문의
@@ -659,7 +670,8 @@ def build_community():
 </div></section>
 <section class="sub-sec sec-off" id="form"><div class="wrap sub-grid">
   <div data-reveal><h2 class="sub-title"><span class="cap">Online Estimate</span>온라인 견적문의</h2><p class="qf-lead">표시(*)가 있는 항목은 꼭 적어 주세요. 확인한 뒤 남겨 주신 연락처로 연락드립니다.</p></div>
-  <form class="qf" data-reveal style="--d:.08s" novalidate>
+  <form class="qf" data-reveal style="--d:.08s" novalidate{' action="quote.php" method="post"' if PROD else ''}>
+    <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <div class="qf-row">
       <label>이름 또는 업체명 *<input type="text" name="name" required autocomplete="name"></label>
       <label>연락처 *<input type="tel" name="tel" required inputmode="tel" placeholder="010-0000-0000" autocomplete="tel"></label>
@@ -706,9 +718,26 @@ def build_community():
     <div class="cs-body">{''.join('<p>%s</p>' % x for x in paras)}</div>
     <ul class="si-chips cs-chips">{''.join('<li>%s</li>' % x for x in points)}</ul>
     <div class="cs-how"><div><b>상담 방법</b><p>상담전화 <a href="tel:15228657">{TEL}</a> 또는 <a href="quote.html#form">온라인 문의</a></p></div><div><b>상담 시간</b><p>{HOURS}</p></div></div>
-    <p class="bd-note">상담 내용과 진행 방식은 확인을 거쳐 보완할 예정입니다.</p>
+    <!--DEMO--><p class="bd-note">상담 내용과 진행 방식은 확인을 거쳐 보완할 예정입니다.</p><!--/DEMO-->
   </div>
 </div></section>''', vis=['wax-1', 'indoor-1', 'glass-lobby-2', 'school-2', 'factory-4', 'office-gov'])
+
+
+def build_privacy():
+    secs = [
+        ('수집하는 항목과 목적', '<p>이푸른티에스는 온라인 견적문의를 받을 때 아래 정보를 수집하며, 견적 안내, 문의 상담, 현장 확인, 상담 결과 회신에만 사용합니다.</p><ul><li>필수: 이름 또는 업체명, 연락처, 서비스 종류</li><li>선택: 현장 지역, 희망 서비스 일자, 문의 내용</li></ul>'),
+        ('보유 및 이용 기간', '<p>문의 접수일로부터 1년간 보관한 뒤 파기합니다. 관계 법령에 따라 보관이 필요한 경우에는 해당 기간 동안 보관합니다.</p>'),
+        ('견적 현황 표시', '<p>홈페이지의 실시간 견적 현황에는 작성일자, 첫 글자만 남긴 고객명, 서비스 종류, 희망 서비스일자, 처리 상태만 표시합니다. 연락처와 문의 내용은 공개하지 않습니다.</p>'),
+        ('제3자 제공과 처리 위탁', '<p>수집한 개인정보를 제3자에게 제공하지 않습니다. 홈페이지 서버 운영은 호스팅 업체인 카페24(주)를 이용합니다.</p>'),
+        ('파기 방법', '<p>보관 기간이 지난 전자 파일은 복구할 수 없는 방법으로 삭제합니다.</p>'),
+        ('이용자의 권리', '<p>본인의 개인정보를 열람, 정정, 삭제하거나 처리를 멈추도록 언제든지 요청하실 수 있습니다. 상담전화로 요청하시면 본인 확인 뒤 바로 처리해 드립니다. 동의를 거부하실 수 있으나, 필수 항목에 동의하지 않으면 온라인 견적문의 접수가 어렵습니다.</p>'),
+        ('안전 조치', '<p>접수 내용은 외부에서 열 수 없는 곳에 저장하고, 비밀번호로 보호된 관리자 화면에서만 확인합니다.</p>'),
+        ('자동 수집 장치', '<p>방문자를 추적하는 쿠키를 사용하지 않습니다. 팝업의 "오늘 하루 열지 않기" 선택은 방문자의 브라우저에만 저장됩니다.</p>'),
+        ('개인정보 보호 담당', f'<p>이푸른티에스 대표<br>상담전화 <a href="tel:15228657">{TEL}</a> ({HOURS})<br>경기도 이천시 마장면 중부대로644번길 154</p><p>개인정보 침해에 대한 상담은 개인정보침해신고센터(국번 없이 118)에서도 받으실 수 있습니다.</p>'),
+    ]
+    body = ''.join('<section><h2>%d. %s</h2>%s</section>' % (i + 1, t, b) for i, (t, b) in enumerate(secs))
+    doc('privacy', '개인정보처리방침', '이푸른티에스 개인정보처리방침.', '', subvis('개인정보처리방침', '온라인 견적문의로 받은 개인정보를 어떻게 다루는지 안내합니다.', COMM_VIS)
+        + '\n<section class="sub-sec"><div class="wrap"><div class="pv-doc">' + body + '<p class="pv-date">시행일: 2026년 12월 15일</p></div></div></section>')
 
 
 if __name__ == '__main__':
@@ -716,4 +745,5 @@ if __name__ == '__main__':
     build_service_pages()
     build_supplies()
     build_community()
+    build_privacy()
     print('built:', ', '.join(sorted(f for f in os.listdir(OUT) if f.endswith('.html'))))

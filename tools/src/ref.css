@@ -288,3 +288,30 @@ a.svc:hover .go{background:var(--navy);border-color:var(--navy)}
 .qf-pv-body b{color:#111}
 @media (max-width:1023px){.facts ul{grid-template-columns:repeat(3,1fr)}.facts li:nth-child(n){border-left:1px solid var(--line);padding-left:22px;border-top:0}.facts li:nth-child(3n+1){border-left:0;padding-left:0}.facts li:nth-child(n+4){border-top:1px solid var(--line)}}
 @media (max-width:767px){.facts ul{grid-template-columns:1fr 1fr}.facts li:nth-child(n){border-left:1px solid var(--line);padding:16px 10px 14px 14px;border-top:0}.facts li:nth-child(odd){border-left:0;padding-left:0}.facts li:nth-child(n+3){border-top:1px solid var(--line)}.facts li:last-child{grid-column:1/-1}.facts b{font-size:16.5px}}
+
+/* 2026-12-15 운영: 게시판·개인정보처리방침 */
+.qt-empty{padding:56px 10px !important;color:var(--muted)}
+.qt-zero{display:block;font-size:22px;line-height:1.45;color:#a6e07f;padding:8px 0 4px}
+.bd-empty{padding:72px 20px;text-align:center;color:var(--ink-2);background:var(--off);border-top:2px solid var(--navy)}
+.bd-empty a{color:var(--navy);font-weight:700}
+.bd-meta{font-size:14.5px;color:var(--muted);margin-bottom:22px}
+.bd-post h2+.bd-meta{margin-top:-4px}
+.bd-img{width:auto;max-width:100%;height:auto;margin-bottom:24px}
+.bd-body{color:var(--ink-2);overflow-wrap:anywhere}
+.bd-back{margin-top:24px;text-align:center}
+.bd-pages{display:flex;justify-content:center;gap:4px;margin-top:28px}
+.bd-pages a{min-width:38px;height:38px;display:flex;align-items:center;justify-content:center;background:var(--off-2);font-weight:600;font-size:15px}
+.bd-pages a.on{background:var(--navy);color:#fff}
+.bd-post:first-child{margin-top:0}
+.pt-logo.has{background:#fff;padding:8px}
+.pt-logo.has img{max-width:100%;max-height:68px;object-fit:contain}
+.pt-grid li:has(.has),.pt-grid li:has(p){border-style:solid;border-color:var(--line)}
+.pt-grid li a{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%}
+.pt-grid li p{font-size:14px;color:var(--ink-2);margin-top:6px;line-height:1.6}
+.ft-pv{color:rgba(255,255,255,.85);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.pv-doc{max-width:860px;margin:0 auto;display:grid;gap:36px;color:var(--ink-2)}
+.pv-doc h2{font-size:21px;font-weight:700;color:var(--navy);letter-spacing:-.04em;margin-bottom:10px}
+.pv-doc ul{list-style:disc;padding-left:20px;margin-top:8px}
+.pv-doc a{color:var(--navy);font-weight:700}
+.pv-doc p+p{margin-top:8px}
+.pv-date{font-size:15px;color:var(--muted)}
