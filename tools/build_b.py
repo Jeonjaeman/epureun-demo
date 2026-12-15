@@ -8,13 +8,14 @@
 b/*.html 은 결과물이므로 직접 고치지 않는다.
 """
 import json, os, re, html
+from faq import FAQ
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROD = os.environ.get('EP_PROD') == '1'   # 카페24 운영본(../build_site.py)이 부를 때
 OUT = os.environ.get('EP_OUT') or os.path.join(ROOT, 'b')
 SRC = os.path.join(ROOT, 'tools', 'src')
 MAN = json.load(open(os.path.join(ROOT, 'assets', 'photos', 'manifest.json'), encoding='utf-8'))
-V_CSS, V_JS, V_IMG = 8, 9, 4
+V_CSS, V_JS, V_IMG = 9, 9, 4
 
 TEL = '1522-8657'
 HOURS = '평일 08:00~20:00, 주말 08:00~18:00'
@@ -362,7 +363,8 @@ def subvis(title, lead, photos, crumbs=()):
   <div class="subvis-photos" aria-hidden="true">{ph}</div>
   <div class="wrap">
     <nav class="crumb" aria-label="현재 위치"><a href="index.html">홈</a>{cr}{CHEV}<span aria-current="page">{e(title)}</span></nav>
-    <h1 id="pg-h"><span class="pg-en">{EN.get(title, 'Community').upper()}</span>{e(title)}</h1>
+    <span class="pg-en">{EN.get(title, 'Community').upper()}</span>
+    <h1 id="pg-h">{e(title)}</h1>
     <p>{lead}</p>
   </div>
 </section>'''
@@ -375,6 +377,14 @@ def subtabs(pairs, label='이 페이지의 항목'):
 
 def cta():
     return f'''<section class="sub-cta"><div class="wrap"><div class="call-box" data-reveal><div><h2>전화로 현장 상황을 말씀해 주시면<br>방문 견적을 안내해 드립니다.</h2><p class="cb-links"><a class="btn btn-line" href="quote.html">실시간 견적문의{ARROW}</a></p></div><div class="cb-tel"><a class="big-tel" href="tel:15228657">{PHONE}{TEL}</a><p class="tel-hours">{HOURS}</p></div></div></div></section>'''
+
+
+def faq(key, off=False):
+    li = ''.join('<div data-reveal><dt>%s</dt><dd>%s</dd></div>' % (e(q), e(a)) for q, a in FAQ[key])
+    return f'''<section class="sub-sec{' sec-off' if off else ''}" id="faq"><div class="wrap sub-grid">
+  <h2 class="sub-title" data-reveal><span class="cap">FAQ</span>자주 묻는 질문</h2>
+  <dl class="faq">{li}</dl>
+</div></section>'''
 
 
 def process(steps, lead, off=True):
@@ -491,7 +501,7 @@ def quote_main():
 # ------------------------------------------------------------------ 페이지 만들기
 def fill(s):
     rep = {'{{SVC_GRID}}': svc_grid, '{{PRINCIPLES}}': principles_main, '{{PRINCIPLES_SUB}}': principles_sub,
-           '{{QUOTE}}': quote_main, '{{CTA}}': cta, '{{HOURS}}': lambda: HOURS, '{{ARROW}}': lambda: ARROW,
+           '{{FAQ:service}}': lambda: faq('service', off=True), '{{QUOTE}}': quote_main, '{{CTA}}': cta, '{{HOURS}}': lambda: HOURS, '{{ARROW}}': lambda: ARROW,
            '{{PROCESS}}': lambda: process([('현장 확인 및 상담', '건물의 용도와 면적, 현재 상태를 확인합니다.'),
                                            ('관리 계획 수립', '청소 주기와 주차별 관리 항목, 투입 인원을 정합니다.'),
                                            ('정기청소 진행', '정해진 요일과 시간에 매뉴얼대로 청소합니다.'),
@@ -502,7 +512,7 @@ def fill(s):
         if k in s:
             s = s.replace(k, f())
     s = re.sub(r'\{\{PH:([^}]+)\}\}', lambda m: ''.join(figure(*x.split('|', 1)) for x in m.group(1).split(';')), s)
-    s = re.sub(r'<h1 id="pg-h">([^<]+)</h1>', lambda m: '<h1 id="pg-h"><span class="pg-en">%s</span>%s</h1>' % (EN.get(m.group(1), '').upper(), m.group(1)), s)
+    s = re.sub(r'<h1 id="pg-h">([^<]+)</h1>', lambda m: '<span class="pg-en">%s</span>\n    <h1 id="pg-h">%s</h1>' % (EN.get(m.group(1), '').upper(), m.group(1)), s)
     s = re.sub(r'(assets/photos/[\w-]+\.webp)\?v=\d+', r'\1?v=%d' % V_IMG, s)
     return s
 
@@ -545,6 +555,7 @@ def build_service_pages():
             video,
             '<section class="sub-sec"><div class="wrap">\n  ' + ''.join(arts) + '\n</div></section>',
             process(p['steps'], p['steps_lead']),
+            faq(key),
             cta()])
         doc(key, p['title'], p['desc'], key, main)
 
@@ -566,6 +577,7 @@ def build_supplies():
         process([('상담 및 문의', '필요한 품목과 수량을 말씀해 주세요.'), ('견적 안내', '품목별 견적과 공급 조건을 안내해 드립니다.'),
                  ('주문 확정', '수량과 납품 일정을 확정합니다.'), ('납품 진행', '약속한 일정에 맞춰 납품합니다.'),
                  ('추가 주문', '떨어지기 전에 추가 주문을 받아 이어서 공급합니다.')], '전화 한 통으로 주문하실 수 있습니다.'),
+        faq('supplies'),
         cta()])
     main = main.replace('<h2 class="sub-title">진행 절차</h2>', '<h2 class="sub-title">주문 절차</h2>')
     doc('supplies', '물품납품', '이푸른티에스 물품납품. 롤화장지, 핸드타올, 곽티슈, 물비누, 세수비누, 각종 비닐, 배수구 트랩, 소변기 탈취제.', 'supplies', main)
@@ -579,7 +591,7 @@ COMM_VIS = ['glass-lobby-1', 'wax-3', 'school-1', 'factory-4', 'exglass-0', 'scu
 def comm_page(slug, title, lead, desc, body, vis=None):
     tabs = subtabs([(t, h, ' class="is-on" aria-current="page"' if h == slug + '.html' else '') for t, h in COMM], '커뮤니티 메뉴')
     tabs = tabs.replace('class="subtabs"', 'class="subtabs subtabs-page"')
-    main = '\n'.join([subvis(title, lead, vis or COMM_VIS, crumbs=[('커뮤니티', 'notice.html')] if slug != 'notice' else ()), tabs, body, cta()])
+    main = '\n'.join([subvis(title, lead, vis or COMM_VIS, crumbs=[('커뮤니티', 'notice.html')] if slug != 'notice' else ()), tabs, body, *([faq('quote')] if slug == 'quote' else []), cta()])
     if slug == 'notice':
         main = main.replace('<span aria-current="page">공지사항</span>', '<a href="notice.html">커뮤니티</a>' + CHEV + '<span aria-current="page">공지사항</span>', 1)
     doc(slug, title, desc, 'community', main)

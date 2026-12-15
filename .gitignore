@@ -5,3 +5,4 @@ node_modules/
 *.log
 BRIEF.md
 .claude/
+__pycache__/

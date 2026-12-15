@@ -1059,3 +1059,15 @@ a.svc:hover .go{background:var(--navy);border-color:var(--navy)}
 .pv-doc a{color:var(--navy);font-weight:700}
 .pv-doc p+p{margin-top:8px}
 .pv-date{font-size:15px;color:var(--muted)}
+
+/* 자주 묻는 질문 */
+.faq{margin:0;border-top:2px solid var(--navy)}
+.faq>div{padding:26px 0;border-bottom:1px solid var(--line)}
+.faq dt{position:relative;padding-left:34px;font-size:20px;font-weight:700;letter-spacing:-.04em;color:var(--navy);line-height:1.45}
+.faq dt::before{content:"Q";position:absolute;left:0;top:0;font-family:var(--en);font-weight:700;color:var(--label)}
+.faq dd{margin:10px 0 0;padding-left:34px;color:#444;font-size:17px;line-height:1.8}
+html.js .subvis .wrap>*:nth-child(4){animation-delay:.24s}
+@media (max-width:767px){.faq dt{font-size:17px;padding-left:26px}.faq dd{font-size:15.5px;padding-left:26px}.faq>div{padding:20px 0}}
+.nf{text-align:center;padding-top:40px;padding-bottom:40px}
+.nf h1{font-size:36px;font-weight:700;letter-spacing:-.05em;color:var(--navy);margin-bottom:14px}
+.nf p{color:#555}
