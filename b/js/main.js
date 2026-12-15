@@ -128,7 +128,7 @@
           nx.classList.remove('next', 'in');
         }, 1800);
       };
-      nx.src = base + name + '.webp?v=3';
+      nx.src = base + name + '.webp?v=4';
     };
     var timer = setInterval(swap, 2600);
 

@@ -14,7 +14,7 @@ PROD = os.environ.get('EP_PROD') == '1'   # 카페24 운영본(../build_site.py)
 OUT = os.environ.get('EP_OUT') or os.path.join(ROOT, 'b')
 SRC = os.path.join(ROOT, 'tools', 'src')
 MAN = json.load(open(os.path.join(ROOT, 'assets', 'photos', 'manifest.json'), encoding='utf-8'))
-V_CSS, V_JS, V_IMG = 8, 8, 3
+V_CSS, V_JS, V_IMG = 8, 9, 4
 
 TEL = '1522-8657'
 HOURS = '평일 08:00~20:00, 주말 08:00~18:00'
